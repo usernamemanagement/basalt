@@ -114,3 +114,4 @@ class Registry:
         status = {"value": FAILED, "error": slot.error} if slot.state == FAILED else {"value": STARTING}
         return {"id": slot.name, "object": "model", "created": int(created), "owned_by": "basalt",
                 "status": status, "meta": {"n_ctx": slot.max_context}}
+
