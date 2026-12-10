@@ -189,6 +189,9 @@ class Router:
 
     def _row(self, svc) -> dict:
         model = svc.model_entry()
+        ctx = getattr(getattr(svc, "engine", None), "max_context", 0) or (model.get("meta") or {}).get("n_ctx", 0)
+        if ctx > 0:
+            model.update({"context_length": ctx, "max_model_len": ctx, "max_context_length": ctx, "context_window": ctx, "n_ctx": ctx})
         if svc in self.pools and any(r.loading for r in self.pools[svc]):
             model["status"] = {"value": "loading"}
         elif svc in self.pools and any(r.loaded() for r in self.pools[svc]):
