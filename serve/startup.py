@@ -30,7 +30,6 @@ class Shared:
         self.max_payload = 256 << 20
         self.trusted_origins: list[str] = []
         self.allowed_hosts: list[str] = []
-        self.health_loading_503 = False               # --health-loading 503: /health answers 503 while a model loads
         self.host_names: set[str] = set(LOOPBACK_NAMES)
         self.telemetry = None
 
@@ -111,11 +110,7 @@ class Registry:
                     "failed": [{"model": s.name, "error": s.error} for s in self.slots if s.state == FAILED]}
 
     def placeholder(self, slot: Slot, created: float) -> dict:
-        """A model row of /v1/models for a slot with no Service: straight from the config, with its state. The
-        model's own facts (its effort tiers, read from its file) wait for its registration."""
+        """A model row of /v1/models for a slot with no Service: straight from the config, with its state."""
         status = {"value": FAILED, "error": slot.error} if slot.state == FAILED else {"value": STARTING}
-        row = {"id": slot.name, "object": "model", "created": int(created), "owned_by": "basalt",
-               "status": status, "meta": {"n_ctx": slot.max_context}}
-        if slot.max_context:
-            row["context_length"] = slot.max_context
-        return row
+        return {"id": slot.name, "object": "model", "created": int(created), "owned_by": "basalt",
+                "status": status, "meta": {"n_ctx": slot.max_context}}
